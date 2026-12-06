@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="images/samurai.svg" width="100%" alt="A samurai in a Vietnamese conical hat sitting under a peach blossom tree at night" />
+  <img src="images/samurai.svg" width="320" alt="A samurai in a Vietnamese conical hat sitting under a peach blossom tree" />
 </p>
 
 <img src="images/divider.svg" width="100%" />
