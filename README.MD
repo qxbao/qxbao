@@ -13,6 +13,10 @@
   <a href="mailto:dquanbao@gmail.com"><img src="images/btn-email.svg" height="44" alt="Email" /></a>
 </p>
 
+<p align="center">
+  <img src="images/samurai.svg" width="100%" alt="A samurai in a Vietnamese conical hat sitting under a peach blossom tree at night" />
+</p>
+
 <img src="images/divider.svg" width="100%" />
 
 ### Projects
