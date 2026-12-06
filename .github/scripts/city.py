@@ -75,14 +75,16 @@ for w, d, n, date in sorted(cells, key=lambda c: (-c[0], c[1])):
                  f'<g>{bob}<g transform="translate({-bx:.1f} {-by:.1f})">{faces}</g></g></g></g>')
 
 # month labels along the near edge, laid on the ground
-angle = math.degrees(math.atan2(U[1], U[0]))
+# text x-axis runs along the weeks (U), text "down" runs toward the viewer (V): the label lies flat on the ground
+nu, nv = math.hypot(*U), math.hypot(*V)
+ground = f"{U[0] / nu:.4f} {U[1] / nu:.4f} {V[0] / nv:.4f} {V[1] / nv:.4f}"
 seen, labels = set(), []
 for w, d, n, date in cells:
     day = dt.date.fromisoformat(date)
     if day.day <= 7 and (day.year, day.month) not in seen and d == 0:
         seen.add((day.year, day.month))
-        x, y = pt(w + .2, 7.9)
-        labels.append(f'<g>{enter(.4 + w * .035, 0, 6, .5)}<text transform="translate({x:.1f} {y:.1f}) rotate({angle:.1f})" '
+        x, y = pt(w + .1, 8.85)
+        labels.append(f'<g>{enter(.4 + w * .035, 0, 6, .5)}<text transform="matrix({ground} {x:.1f} {y:.1f})" '
                       f'class="m">{day.strftime("%b")}</text></g>')
 
 # stars in the sky
@@ -94,7 +96,7 @@ stars = "".join(
 
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">
 <defs><style>{FONTS}
-.m{{font:15px JB5,monospace;fill:#8b949e}}.t{{font:17px JB5,monospace;fill:#c9d1d9}}.n{{font:17px JB8,monospace;fill:#3cf0c5}}</style>
+.m{{font:17px JB5,monospace;fill:#8b949e}}.t{{font:17px JB5,monospace;fill:#c9d1d9}}.n{{font:17px JB8,monospace;fill:#3cf0c5}}</style>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090b18"/><stop offset=".6" stop-color="#121029"/><stop offset="1" stop-color="#0e121b"/></linearGradient>
 <linearGradient id="bd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{W}" y2="0" spreadMethod="reflect">
 <stop offset="0" stop-color="#3cf0c5"/><stop offset=".33" stop-color="#4cc9f0"/><stop offset=".66" stop-color="#b04cff"/><stop offset="1" stop-color="#ff3cac"/>
