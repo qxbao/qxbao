@@ -64,10 +64,15 @@ for w, d, n, date in sorted(cells, key=lambda c: (-c[0], c[1])):
     begin = .3 + w * .035 + d * .02
     T = begin + .7
     k = begin / T
+    # then breathe up and down like an equaliser; the phase runs along the year so it reads as a travelling wave
+    bob = "" if n == 0 else (
+        f'<animateTransform attributeName="transform" type="scale" values="1 1;1 1.12;1 .93;1 1" keyTimes="0;.35;.7;1" '
+        f'dur="2.8s" begin="{3.2 + w * .07 + d * .04:.2f}s" repeatCount="indefinite" calcMode="spline" '
+        f'keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1"/>')
     parts.append(f'<g transform="translate({bx:.1f} {by:.1f})"><g>'
                  f'<animateTransform attributeName="transform" type="scale" values="1 0;1 0;1 1.06;1 1" '
                  f'keyTimes="0;{k:.3f};{(begin + .5) / T:.3f};1" dur="{T:.2f}s" fill="freeze"/>'
-                 f'<g transform="translate({-bx:.1f} {-by:.1f})">{faces}</g></g></g>')
+                 f'<g>{bob}<g transform="translate({-bx:.1f} {-by:.1f})">{faces}</g></g></g></g>')
 
 # month labels along the near edge, laid on the ground
 angle = math.degrees(math.atan2(U[1], U[0]))
