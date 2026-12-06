@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.qxbao.dev"><img src="images/header.svg" alt="qxbao wolf under the aurora" width="100%" /></a>
+  <a href="https://www.qxbao.dev"><img src="images/header.svg" alt="qxbao geisha under the moon and the peach blossoms" width="100%" /></a>
 </p>
 
 <p align="center">
