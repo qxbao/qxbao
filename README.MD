@@ -27,15 +27,10 @@
 
 ### Stats
 
+<img src="images/stats.svg" width="100%" alt="Stars, commits, pull requests, languages and the last 30 days of activity" />
+
 <p align="center">
-  <img height="170" src="https://github-readme-stats.vercel.app/api?username=qxbao&show_icons=true&hide_border=true&border_radius=12&count_private=true&bg_color=35,0d1117,1b1033&title_color=3cf0c5&icon_color=ff3cac&text_color=e6edf3" />
   <img height="170" src="https://streak-stats.demolab.com?user=qxbao&hide_border=true&border_radius=12&background=35,0D1117,1B1033&ring=B04CFF&fire=FF3CAC&currStreakNum=3CF0C5&currStreakLabel=3CF0C5&sideNums=E6EDF3&sideLabels=E6EDF3&dates=9198A1" />
-</p>
-<p align="center">
-  <img width="100%" src="https://github-readme-stats.vercel.app/api/top-langs/?username=qxbao&layout=compact&langs_count=8&hide_border=true&border_radius=12&card_width=900&bg_color=35,0d1117,1b1033&title_color=3cf0c5&text_color=e6edf3" />
-</p>
-<p align="center">
-  <img width="100%" src="https://github-readme-activity-graph.vercel.app/graph?username=qxbao&bg_color=12101f&color=e6edf3&line=b04cff&point=3cf0c5&area=true&area_color=ff3cac&hide_border=true&radius=12" />
 </p>
 
 ### Contribution city
