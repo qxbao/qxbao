@@ -1,87 +1,45 @@
-<a target="_blank" href="https://www.qxbao.dev">
-  <div align="center">
-    <img src="https://cdn.qxbao.dev/defaults/thumbnail.jpeg" alt="Header Background"/>
-  </div>
-</a>
+<p align="center">
+  <a href="https://www.qxbao.dev"><img src="images/header.svg" alt="qxbao wolf under the aurora" width="100%" /></a>
+</p>
 
-<div align="center">
+<p align="center">
+  <a href="https://www.qxbao.dev"><img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=18&duration=2600&pause=900&color=3CF0C5&center=true&vCenter=true&width=560&lines=Building+dev+tools+%26+AI+agents;Go+%C2%B7+TypeScript+%C2%B7+Rust;Knowledge+should+be+free" alt="Typing SVG" /></a>
+</p>
 
-Welcome to my profile. I'm Quan Bao, a Vietnamese passionate software developer.
+<p align="center">
+  <a href="https://www.qxbao.dev"><img src="images/btn-web.svg" height="44" alt="qxbao.dev" /></a>
+  <a href="https://www.instagram.com/qnba0/"><img src="images/btn-instagram.svg" height="44" alt="Instagram" /></a>
+  <a href="https://www.facebook.com/q2theb/"><img src="images/btn-facebook.svg" height="44" alt="Facebook" /></a>
+  <a href="mailto:dquanbao@gmail.com"><img src="images/btn-email.svg" height="44" alt="Email" /></a>
+</p>
 
-I do believe that knowledge should always be free, so if you have any questions or need assistance, feel free to reach out!
+<img src="images/divider.svg" width="100%" />
 
-</div>
+### Projects
 
+<a href="https://github.com/qxbao/bgraph"><img src="images/project-bgraph.svg" width="100%" alt="bgraph: run only the tests a change can affect" /></a>
+<a href="https://github.com/qxbao/bint"><img src="images/project-bint.svg" width="100%" alt="bint: meta-harness and task manager for coding agents" /></a>
+<a href="https://clv.qxbao.dev/"><img src="images/project-cestlavie.svg" width="100%" alt="C'est la vie: a life simulation grounded in real history" /></a>
 
-<div align="center">
-  <a href="https://www.instagram.com/qnba0/" target="_blank"><img src="https://img.shields.io/badge/Instagram-%23E4405F.svg?&style=flat-square&logo=instagram&logoColor=white" alt="Instagram"></a>
-  <a href="https://www.facebook.com/q2theb/" target="_blank"><img src="https://img.shields.io/badge/Facebook-%231877F2.svg?&style=flat-square&logo=facebook&logoColor=white" alt="Facebook"></a>
-  <a href="mailto:dquanbao@gmail.com" target="_blank"><img src="https://img.shields.io/badge/Gmail-D14836?style=flat-square&logo=gmail&logoColor=white" alt="Gmail"></a>
-</div>
+### Stack
 
-<div align="center">
-  
-  ## **TECH STACK**
+<img src="images/stack.svg" width="100%" alt="Languages, frontend, backend and tooling I use" />
 
-</div>
+### Stats
 
-<div align="center">
+<p align="center">
+  <img height="170" src="https://github-readme-stats.vercel.app/api?username=qxbao&show_icons=true&hide_border=true&border_radius=12&count_private=true&bg_color=35,0d1117,1b1033&title_color=3cf0c5&icon_color=ff3cac&text_color=e6edf3" />
+  <img height="170" src="https://streak-stats.demolab.com?user=qxbao&hide_border=true&border_radius=12&background=35,0D1117,1B1033&ring=B04CFF&fire=FF3CAC&currStreakNum=3CF0C5&currStreakLabel=3CF0C5&sideNums=E6EDF3&sideLabels=E6EDF3&dates=9198A1" />
+</p>
+<p align="center">
+  <img width="100%" src="https://github-readme-stats.vercel.app/api/top-langs/?username=qxbao&layout=compact&langs_count=8&hide_border=true&border_radius=12&card_width=900&bg_color=35,0d1117,1b1033&title_color=3cf0c5&text_color=e6edf3" />
+</p>
+<p align="center">
+  <img width="100%" src="https://github-readme-activity-graph.vercel.app/graph?username=qxbao&bg_color=12101f&color=e6edf3&line=b04cff&point=3cf0c5&area=true&area_color=ff3cac&hide_border=true&radius=12" />
+</p>
 
+### Contribution city
 
-![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=for-the-badge&logo=javascript&logoColor=%23F7DF1E)
-![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white)
-![NestJS](https://img.shields.io/badge/nestjs-%23E0234E.svg?style=for-the-badge&logo=nestjs&logoColor=white)
-![Next JS](https://img.shields.io/badge/Next-black?style=for-the-badge&logo=next.js&logoColor=white)
-![Redux](https://img.shields.io/badge/redux-%23593d88.svg?style=for-the-badge&logo=redux&logoColor=white)
-![Remix](https://img.shields.io/badge/remix-%23000.svg?style=for-the-badge&logo=remix&logoColor=white)
-![Java](https://img.shields.io/badge/java-%23ED8B00.svg?style=for-the-badge&logo=openjdk&logoColor=white)
-![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white)
-![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
-![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
-![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![Bootstrap](https://img.shields.io/badge/bootstrap-%238511FA.svg?style=for-the-badge&logo=bootstrap&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)
-![NPM](https://img.shields.io/badge/NPM-%23CB3837.svg?style=for-the-badge&logo=npm&logoColor=white)
-![PNPM](https://img.shields.io/badge/pnpm-%234a4a4a.svg?style=for-the-badge&logo=pnpm&logoColor=f69220)
-![Pug](https://img.shields.io/badge/Pug-FFF?style=for-the-badge&logo=pug&logoColor=A86454)
-![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&style=for-the-badge&logo=spring&logoColor=white)
-![React Native](https://img.shields.io/badge/react_native-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
-![React Hook Form](https://img.shields.io/badge/React%20Hook%20Form-%23EC5990.svg?style=for-the-badge&logo=reacthookform&logoColor=white)
-![React Router](https://img.shields.io/badge/React_Router-CA4245?style=for-the-badge&logo=react-router&logoColor=white)
-![Socket.io](https://img.shields.io/badge/Socket.io-black?style=for-the-badge&logo=socket.io&badgeColor=010101)
-![Spring](https://img.shields.io/badge/spring-%236DB33F.svg?style=for-the-badge&logo=spring&logoColor=white)
-![Go](https://img.shields.io/badge/Go-%2300ADD8.svg?&logo=go&style=for-the-badge&logo=spring&logoColor=white)
-![Zod](https://img.shields.io/badge/zod-%233068b7.svg?style=for-the-badge&logo=zod&logoColor=white)
-![Cloudflare](https://img.shields.io/badge/Cloudflare-F38020?style=for-the-badge&logo=Cloudflare&logoColor=white)
-![TypeORM](https://img.shields.io/badge/TypeORM-FE0803.svg?style=for-the-badge&logo=typeorm&logoColor=white)
-![Prisma](https://img.shields.io/badge/Prisma-3982CE?style=for-the-badge&logo=Prisma&logoColor=white)
-![Git](https://img.shields.io/badge/git-%23F05033.svg?style=for-the-badge&logo=git&logoColor=white)
-![MySQL](https://img.shields.io/badge/mysql-4479A1.svg?style=for-the-badge&logo=mysql&logoColor=white)
-![Postgres](https://img.shields.io/badge/postgres-%23316192.svg?style=for-the-badge&logo=postgresql&logoColor=white)
-![SQLite](https://img.shields.io/badge/sqlite-%2307405e.svg?style=for-the-badge&logo=sqlite&logoColor=white)
-![Angular](https://img.shields.io/badge/angular-%23DD0031.svg?style=for-the-badge&logo=angular&logoColor=white)
-![Expo](https://img.shields.io/badge/expo-1C1E24?style=for-the-badge&logo=expo&logoColor=#D04A37)
-![jQuery](https://img.shields.io/badge/jquery-%230769AD.svg?style=for-the-badge&logo=jquery&logoColor=white)
-![Thymeleaf](https://img.shields.io/badge/Thymeleaf-%23005C0F.svg?style=for-the-badge&logo=Thymeleaf&logoColor=white)
+<img src="images/3d-night-rainbow.svg" width="100%" alt="My contributions as a 3D city at night" />
 
-
-</div>
-
-<div align="center">
-
-  ## **CONTRIBUTIONS**
-
-</div>
-
-<picture>
-  <source
-    media="(prefers-color-scheme: dark)"
-    srcset="images/breakout-dark.svg"
-  />
-  <source
-    media="(prefers-color-scheme: light)"
-    srcset="images/breakout-light.svg"
-  />
-  <img alt="Breakout Game" src="images/breakout-light.svg" />
-</picture>
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:3cf0c5,50:b04cff,100:ff3cac&height=110&section=footer" />

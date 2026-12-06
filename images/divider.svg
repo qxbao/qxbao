@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 30" width="1200" height="30">
+<defs><linearGradient id="d" gradientUnits="userSpaceOnUse" x1="0" x2="600" y1="0" y2="0" spreadMethod="reflect">
+<stop offset="0" stop-color="#3cf0c5"/><stop offset=".33" stop-color="#4cc9f0"/><stop offset=".66" stop-color="#b04cff"/><stop offset="1" stop-color="#ff3cac"/>
+<animateTransform attributeName="gradientTransform" type="translate" values="0 0;1200 0" dur="5s" repeatCount="indefinite"/></linearGradient></defs>
+<g fill="url(#d)"><path d="M20 15Q300 13 572 9L560 15L572 21Q300 17 20 15Z"/><path d="M1180 15Q900 13 628 9L640 15L628 21Q900 17 1180 15Z"/>
+<path d="M600 2L614 15L600 28L586 15Z"><animateTransform attributeName="transform" type="rotate" values="0 600 15;0 600 15;90 600 15" keyTimes="0;.8;1" dur="3s" repeatCount="indefinite"/></path>
+<path d="M548 15L556 10L564 15L556 20Z" opacity=".7"/><path d="M636 15L644 10L652 15L644 20Z" opacity=".7"/></g></svg>
