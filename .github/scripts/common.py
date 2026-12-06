@@ -48,3 +48,17 @@ def ramp(t, colors=AUR_COLORS):
     t = min(max(t, 0), 1) * (len(colors) - 1)
     i = min(int(t), len(colors) - 2)
     return mix(colors[i], colors[i + 1], t - i)
+
+
+def countup(n, x, y, color, begin, dur=1.4, steps=14, cls="num"):
+    """Number that counts up with <set> frames; renderers without SMIL show only the final value."""
+    out = []
+    for i in range(steps):
+        v = round(n * (1 - (1 - i / steps) ** 3))
+        t0, t1 = begin + dur * i / steps, begin + dur * (i + 1) / steps
+        out.append(f'<text x="{x}" y="{y}" class="{cls}" fill="{color}" opacity="0"><set attributeName="opacity" to="1" begin="{t0:.3f}s"/>'
+                   f'<set attributeName="opacity" to="0" begin="{t1:.3f}s"/>{v:,}</text>')
+    T = begin + dur
+    out.append(f'<text x="{x}" y="{y}" class="{cls}" fill="{color}"><animate attributeName="opacity" values="0;0;1" '
+               f'keyTimes="0;{(T - .01) / T:.3f};1" dur="{T:.2f}s" fill="freeze"/>{n:,}</text>')
+    return "".join(out)

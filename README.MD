@@ -33,9 +33,7 @@
 
 <img src="images/stats.svg" width="100%" alt="Stars, commits, pull requests, languages and the last 30 days of activity" />
 
-<p align="center">
-  <img height="170" src="https://streak-stats.demolab.com?user=qxbao&hide_border=true&border_radius=12&background=35,0D1117,1B1033&ring=B04CFF&fire=FF3CAC&currStreakNum=3CF0C5&currStreakLabel=3CF0C5&sideNums=E6EDF3&sideLabels=E6EDF3&dates=9198A1" />
-</p>
+<img src="images/streak.svg" width="100%" alt="Total contributions, current streak and longest streak" />
 
 ### Contribution city
 
