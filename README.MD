@@ -35,6 +35,6 @@
 
 ### Contribution city
 
-<img src="images/3d-night-rainbow.svg" width="100%" alt="My contributions as a 3D city at night" />
+<img src="images/city.svg" width="100%" alt="My contributions over the last year as an isometric city at night" />
 
 <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:3cf0c5,50:b04cff,100:ff3cac&height=110&section=footer" />

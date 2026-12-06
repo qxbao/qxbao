@@ -4,28 +4,12 @@ Runs in the daily workflow with GITHUB_TOKEN. Only public repositories are read.
 Usage: python stats.py <username> <output.svg>
 """
 import datetime as dt
-import json
-import os
 import sys
-import urllib.request
 from pathlib import Path
 
+from common import AUR, FONTS, enter, esc, gql
+
 USER, OUT = sys.argv[1], sys.argv[2]
-TOKEN = os.environ["GITHUB_TOKEN"]
-FONTS = (Path(__file__).parent / "fonts.css").read_text()
-
-
-def gql(query, **variables):
-    req = urllib.request.Request(
-        "https://api.github.com/graphql",
-        data=json.dumps({"query": query, "variables": variables}).encode(),
-        headers={"Authorization": f"bearer {TOKEN}", "Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(req, timeout=60) as r:
-        body = json.load(r)
-    if body.get("errors"):
-        raise SystemExit(f"GraphQL error: {body['errors']}")
-    return body["data"]
 
 
 # ---------- data ----------
@@ -63,17 +47,7 @@ for year in u["contributionsCollection"]["contributionYears"]:
 days = [d for w in u["contributionsCollection"]["contributionCalendar"]["weeks"] for d in w["contributionDays"]]
 days = [d for d in days if d["date"] <= dt.date.today().isoformat()][-30:]
 
-# ---------- drawing helpers ----------
-def esc(t):
-    return str(t).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-
-def enter(begin, dx=0, dy=12, dur=.6):
-    # Holds the hidden state from t=0, so renderers without SMIL simply show the final frame.
-    T = begin + dur; k = begin / T
-    return (f'<animate attributeName="opacity" values="0;0;1" keyTimes="0;{k:.3f};1" dur="{T:.2f}s" fill="freeze"/>'
-            f'<animateTransform attributeName="transform" type="translate" values="{dx} {dy};{dx} {dy};0 0" '
-            f'keyTimes="0;{k:.3f};1" dur="{T:.2f}s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .8 .2 1"/>')
-
+# ---------- drawing ----------
 def countup(n, x, y, color, begin, dur=1.4, steps=14):
     out = []
     for i in range(steps):
@@ -86,8 +60,6 @@ def countup(n, x, y, color, begin, dur=1.4, steps=14):
                f'keyTimes="0;{(T - .01) / T:.3f};1" dur="{T:.2f}s" fill="freeze"/>{n:,}</text>')
     return "".join(out)
 
-AUR = ('<stop offset="0" stop-color="#3cf0c5"/><stop offset=".33" stop-color="#4cc9f0"/>'
-       '<stop offset=".66" stop-color="#b04cff"/><stop offset="1" stop-color="#ff3cac"/>')
 W, H, PAD = 1200, 580, 48
 parts = []
 
