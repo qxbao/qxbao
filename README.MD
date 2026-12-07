@@ -35,7 +35,7 @@
 
 <img src="images/streak.svg" width="100%" alt="Total contributions, current streak and longest streak" />
 
-### Contribution city
+### Contribution
 
 <img src="images/city.svg" width="100%" alt="My contributions over the last year as an isometric city at night" />
 
