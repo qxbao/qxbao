@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="images/samurai.svg" width="640" alt="A samurai spirit in a graveyard watching a samurai with a sake gourd, who looks up at the geisha" />
+  <img src="images/samurai.svg" width="640" alt="A great dragon and a samurai spirit in a graveyard watching a samurai with a sake gourd, who looks up at the geisha" />
 </p>
 
 <img src="images/divider.svg" width="100%" />
