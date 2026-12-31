@@ -48,7 +48,7 @@ def sunlit(svg, name):
         pools += (f'<radialGradient id="sun{i}"><stop stop-color="{c}" stop-opacity=".24"/><stop offset=".45" stop-color="{c}" stop-opacity=".14"/>'
                   f'<stop offset=".75" stop-color="{c}" stop-opacity=".04"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>')
         shapes += f'<ellipse cx="{_n(px * vw)}" cy="{_n(py * vh)}" rx="{_n(r * vw)}" ry="{_n(r * vh)}" fill="url(#sun{i})"/>'
-    return re.sub(r"</defs>", lambda m: pools + "</defs>" + shapes, svg, count=1)
+    return re.sub(r"</defs>", lambda m: pools + '</defs><g id="sun">' + shapes + "</g>", svg, count=1)
 
 
 def flow(svg, name, light=False):
@@ -89,13 +89,18 @@ def flow(svg, name, light=False):
     hues = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{_n(x - AROUND)} 0 {_n(wide + 2 * AROUND)} 100" preserveAspectRatio="none" width="100" height="100"><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{WIDE}" y2="60">'
             + "".join(f'<stop offset="{i / 6:.3f}" stop-color="{g}"/>' for i, g in enumerate(GLASS + GLASS[:1])) + f'</linearGradient><path d="M-9 0H{WIDE + 9}V100H-9Z" fill="url(#g)"/></svg>')
     hues = base64.b64encode(hues.encode()).decode()
-    # without colour; on a white page the pools of light go with it, as they would be nothing but smudges in grey
     row = " .2126 .7152 .0722 0 0"
-    grey, full = f"{row * 3} 0 0 0 {'1.5 -.5' if light else '1 0'}".strip(), "1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"
+    grey, full = f"{row * 3} 0 0 0 1 0".strip(), "1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"
     # water on white is seen by its blue and not by its dark
     clear = "0 0 0 0 .5 0 0 0 0 .76 0 0 0 0 .92 0 0 0 .5 0" if light else "0 0 0 0 .72 0 0 0 0 .84 0 0 0 0 .93 0 0 0 .2 0"
     shade = "0 0 0 0 .12 0 0 0 0 .3 0 0 0 0 .5 0 0 0 .26 0" if light else "0 0 0 0 .03 0 0 0 0 .02 0 0 0 0 .08 0 0 0 .55 0"
     side = "0 0 0 0 .06 0 0 0 0 .26 0 0 0 0 .5 -1.3 0 0 0 .62" if light else "0 0 0 0 .04 0 0 0 0 .03 0 0 0 0 .12 -1.5 0 0 0 .7"
+    # the pools of light go out while the first water passes, as they would be nothing but smudges in grey
+    (gone, back), (first, last) = [(o + a, o + b + STAYS) for o, a, b in waves]
+    inner = inner.replace('<g id="sun">', '<g id="sun">' + _keys("opacity", [(0, "1"), (gone, "1"), (back, "0"), (first, "0"), (last, "1"), (ROUND, "1")], True), 1)
+    # over a word or a logo it only wets what is drawn: a whole sheet would show the box of so small an image
+    wet = "" if not name.startswith("link") else '<feComposite in2="near" operator="in"/>'
+    near = "" if not wet else (f'<feMorphology in="SourceAlpha" operator="dilate" radius="{_n(1.5 * k)}"/><feGaussianBlur stdDeviation="{_n(1.2 * k)}" result="near"/>')
     more = (
         f'<filter id="fl-bw" {box} filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="{grey}"/></filter>'
         f'<filter id="fl-water" {box} filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">'
@@ -111,7 +116,7 @@ def flow(svg, name, light=False):
         f'<feColorMatrix in="SourceGraphic" type="matrix" values="{full}">{swap(full, grey)}</feColorMatrix><feComposite in2="in" operator="out" result="dry"/>'
         f'<feColorMatrix in="SourceGraphic" type="matrix" values="{grey}">{swap(grey, full)}</feColorMatrix><feComposite in2="in" operator="in" result="wet"/>'
         f'<feImage href="data:image/webp;base64,{leans}" {box} preserveAspectRatio="none" result="light"/>'
-        f'<feDisplacementMap in="SourceGraphic" in2="light" scale="{_n(26 * k)}" xChannelSelector="R" yChannelSelector="G"/><feColorMatrix type="matrix" values="{grey}">{swap(grey, full)}</feColorMatrix><feComposite in2="here" operator="in" result="bent"/>'
+        f'<feDisplacementMap in="SourceGraphic" in2="light" scale="{_n((26 if not wet else 6) * k)}" xChannelSelector="R" yChannelSelector="G"/><feColorMatrix type="matrix" values="{grey}">{swap(grey, full)}</feColorMatrix><feComposite in2="here" operator="in" result="bent"/>'
         '<feComposite in="wet" in2="here" operator="out"/><feComposite in2="bent" operator="arithmetic" k2="1" k3="1"/><feComposite in2="dry" operator="arithmetic" k2="1" k3="1" result="seen"/>'
         # its shadow on the page, its own body, the side turned from the light, and the light on it
         f'<feOffset in="deep" dx="{_n(1.5 * k)}" dy="{_n(3 * k)}"/><feColorMatrix type="matrix" values="{shade}" result="shadow"/>'
@@ -121,7 +126,7 @@ def flow(svg, name, light=False):
         f'<feDiffuseLighting in="deep" surfaceScale="{_n(9 * k)}" diffuseConstant=".7071" lighting-color="#fff" result="slope"><feDistantLight azimuth="235" elevation="45"/></feDiffuseLighting>'
         f'<feColorMatrix type="matrix" values="{side}"/><feComposite in2="deep" operator="in" result="dark"/>'
         '<feColorMatrix in="light" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 1 0 0"/><feComposite in2="here" operator="in" result="shine"/>'
-        '<feMerge><feMergeNode in="shadow"/><feMergeNode in="seen"/><feMergeNode in="body"/><feMergeNode in="dark"/><feMergeNode in="shine"/></feMerge></filter>')
+        + near + '<feMerge><feMergeNode in="shadow"/><feMergeNode in="seen"/><feMergeNode in="body"/><feMergeNode in="dark"/><feMergeNode in="shine"/></feMerge>' + wet + "</filter>")
     # the drawing is there once; only what it is seen through changes, and a still sheet is seen through nothing
     look = _keys("filter", [(0, "none"), (on[0][0], "url(#fl-water)"), (on[0][1], "url(#fl-bw)"), (on[1][0], "url(#fl-water)"), (on[1][1], "none")])
     return f'{head}{title[0]}<defs>{defs[1] if defs else ""}{more}</defs><g>{look}<path d="M0 0H{_n(vw)}V{_n(vh)}H0Z" fill="none"/>{inner}</g></svg>\n'
