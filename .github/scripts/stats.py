@@ -1,17 +1,16 @@
-"""Render images/stats.svg from the GitHub GraphQL API.
+"""Render images/stats.svg: totals, languages, and a candle for each of the last 30 days.
 
 Runs in the daily workflow with GITHUB_TOKEN. Only public repositories are read.
 Usage: python stats.py <username> <output.svg>
 """
+import base64
 import datetime as dt
-import math
 import sys
 from pathlib import Path
 
-from common import AUR, FONTS, countup, enter, esc, gql
+from common import INK, appear, esc, glass, gql, page, write
 
 USER, OUT = sys.argv[1], sys.argv[2]
-
 
 # ---------- data ----------
 repos, cursor = [], None
@@ -19,7 +18,7 @@ while True:
     d = gql("""query($login:String!,$after:String){user(login:$login){
       repositories(first:100,after:$after,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC){
         pageInfo{hasNextPage endCursor}
-        nodes{stargazerCount languages(first:20,orderBy:{field:SIZE,direction:DESC}){edges{size node{name color}}}}}}}""",
+        nodes{stargazerCount languages(first:20,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}}}}""",
             login=USER, after=cursor)["user"]["repositories"]
     repos += d["nodes"]
     if not d["pageInfo"]["hasNextPage"]:
@@ -31,7 +30,7 @@ langs = {}
 for r in repos:
     for e in r["languages"]["edges"]:
         n = e["node"]["name"]
-        langs.setdefault(n, [0, e["node"]["color"] or "#8b949e"])[0] += e["size"]
+        langs[n] = langs.get(n, 0) + e["size"]
 
 u = gql("""query($login:String!){user(login:$login){
   repositoriesContributedTo(contributionTypes:[COMMIT,PULL_REQUEST,ISSUE,REPOSITORY]){totalCount}
@@ -49,150 +48,112 @@ days = [d for w in u["contributionsCollection"]["contributionCalendar"]["weeks"]
 days = [d for d in days if d["date"] <= dt.date.today().isoformat()][-30:]
 
 # ---------- drawing ----------
-W, H, PAD = 1200, 580, 48
-parts = []
+W, H, PAD = 1200, 640, 56
+body = []
+CANDLE, STUMP = (36, 216), (38, 27.6)                                    # drawn sizes; the wick is in the middle
 
-# numbers
-tiles = [(stars, "stars earned", "#3cf0c5"), (commits, "commits", "#4cc9f0"), (prs, "pull requests", "#b04cff"),
-         (issues, "issues", "#ff3cac"), (u["repositoriesContributedTo"]["totalCount"], "repos contributed to", "#ffffff")]
-tw = (W - 2 * PAD) / len(tiles)
-for i, (n, lab, col) in enumerate(tiles):
-    x = PAD + i * tw
-    parts.append(countup(n, x, 96, col, .3 + i * .12))
-    parts.append(f'<g>{enter(.5 + i * .12, 0, 6)}<text x="{x}" y="126" class="lab">{esc(lab)}</text></g>')
+# totals; a zero says nothing, so it is left out
+totals = [(n, one if n == 1 else many) for n, one, many in (
+    (commits, "commit", "commits"), (prs, "pull request", "pull requests"), (issues, "issue", "issues"), (stars, "star", "stars"),
+    (u["repositoriesContributedTo"]["totalCount"], "repository contributed to", "repositories contributed to")) if n]
+x = PAD
+for n, label in totals:
+    num = f"{n:,}"
+    body.append(f'<text x="{x}" y="104" class="h l" font-size="58">{num}</text><text x="{x}" y="138" class="s" font-size="24">{label}</text>')
+    x += max(len(num) * 33, len(label) * 11.5) + 46
 
-# languages
-top = sorted(langs.items(), key=lambda kv: -kv[1][0])
-total = sum(v[0] for _, v in top) or 1
-shown = top[:7]
-rest = total - sum(v[0] for _, v in shown)
+# languages: one strip of leaded glass
+total = sum(langs.values()) or 1
+shown = sorted(langs.items(), key=lambda kv: -kv[1])[:7]
+rest = total - sum(v for _, v in shown)
 if rest > 0:
-    shown.append(("Other", [rest, "#3b4252"]))
-parts.append(f'<g>{enter(.9, -16, 0)}<text x="{PAD}" y="194" class="head">languages</text></g>')
-bx, bw, by = PAD, W - 2 * PAD, 212
-segs, legend, x = [], [], bx
-for i, (name, (size, color)) in enumerate(shown):
-    w = bw * size / total
-    if w < 1:
-        continue
-    b = 1.0 + i * .08
-    T = b + .7
-    segs.append(f'<rect x="{x:.1f}" y="{by}" width="{w:.1f}" height="14" fill="{color}">'
-                f'<animate attributeName="width" values="0;0;{w:.1f}" keyTimes="0;{b / T:.3f};1" dur="{T:.2f}s" fill="freeze" '
-                f'calcMode="spline" keySplines="0 0 1 1;.2 .8 .2 1"/></rect>')
+    shown.append(("Other", rest))
+COL = ["#3b6df0", "#8a3fe0", "#e03fb4", "#ffb52e", "#ffd76a", "#2fd9cf", "#8fb0ff", "#8a7bb0"]
+x, lx, ly = PAD, PAD, 238
+for i, (name, size) in enumerate(shown):
+    w = (W - 2 * PAD) * size / total
+    body.append(f'<rect x="{x:.1f}" y="180" width="{max(w - 2.5, 1):.1f}" height="20" fill="{COL[i]}">{appear(.3 + i * .15)}</rect>')
     x += w
-lx, ly = PAD, 262
-for i, (name, (size, color)) in enumerate(shown):
     label = f"{name} {100 * size / total:.1f}%"
-    wlab = 22 + len(label) * 9.2
-    if lx + wlab > W - PAD:
-        lx, ly = PAD, ly + 30
-    parts.append(f'<g>{enter(1.4 + i * .06, 0, 6, .4)}<circle cx="{lx + 6}" cy="{ly - 5}" r="6" fill="{color}"/>'
-                 f'<text x="{lx + 20}" y="{ly}" class="leg">{esc(label)}</text></g>')
-    lx += wlab + 18
-parts.append(f'<clipPath id="bar"><rect x="{bx}" y="{by}" width="{bw}" height="14" rx="7"/></clipPath>'
-             f'<g clip-path="url(#bar)"><rect x="{bx}" y="{by}" width="{bw}" height="14" fill="#1b2130"/>{"".join(segs)}</g>')
+    if lx + 22 + len(label) * 11.4 > W - PAD:
+        lx, ly = PAD, ly + 36
+    body.append(f'<rect x="{lx}" y="{ly - 13}" width="13" height="13" fill="{COL[i]}"/><text x="{lx + 21}" y="{ly}" font-size="23">{esc(name)} <tspan class="s">{100 * size / total:.1f}%</tspan></text>')
+    lx += 46 + len(label) * 11.4
 
-# activity (last 30 days)
-gy0, gy1 = ly + 56, H - 40
-parts.append(f'<g>{enter(1.6, -16, 0)}<text x="{PAD}" y="{gy0}" class="head">last 30 days</text></g>')
-top_y, bot_y = gy0 + 50, gy1
-mx = max([d["contributionCount"] for d in days] + [1])
-pts = [(PAD + i * (W - 2 * PAD) / max(len(days) - 1, 1), bot_y - (d["contributionCount"] / mx) * (bot_y - top_y)) for i, d in enumerate(days)]
-def smooth(points):
-    """Catmull-Rom through the points as cubic Bezier segments, control points clamped so the curve never dips below the axis."""
-    segs = []
-    for i in range(len(points) - 1):
-        p0, p1, p2 = points[max(i - 1, 0)], points[i], points[i + 1]
-        p3 = points[min(i + 2, len(points) - 1)]
-        c1 = (p1[0] + (p2[0] - p0[0]) / 6, min(p1[1] + (p2[1] - p0[1]) / 6, bot_y))
-        c2 = (p2[0] - (p3[0] - p1[0]) / 6, min(p2[1] - (p3[1] - p1[1]) / 6, bot_y))
-        segs.append((p1, c1, c2, p2))
-    return segs
+# the last 30 days: every day a candle, as tall as the day was busy. A traveller lights them with a lantern as he
+# walks past; when he is gone a draught puts them out and he comes back
+FLOOR, TALL = H - 84, 208
+ART = Path(__file__).parent.parent / "art/sprites"
+far, walker = (Path(__file__).parent / "walker.svg.txt").read_text(encoding="utf-8").split("\n", 1)      # drawn by ../art/build.py
+SIZE = 128 / 992
+WALK = round((W - 2 * PAD + 60) / (float(far) * SIZE)) * 1.2            # whole steps, so that his feet stay where he puts them
+LOOP = WALK + 6
+GO, OUT_AT = WALK / LOOP, 1 - 1.6 / LOOP
+BEGIN = -.42 * LOOP                                                    # a visitor arrives when he is well on his way
+step = (W - 2 * PAD) / max(len(days), 1)
+top = max([d["contributionCount"] for d in days] + [1])
+CW, CH = CANDLE                                                        # size of the drawn candles here
 
 
-def bez(seg, t):
-    (x0, y0), (x1, y1), (x2, y2), (x3, y3) = seg
-    m = 1 - t
-    return (m ** 3 * x0 + 3 * m * m * t * x1 + 3 * m * t * t * x2 + t ** 3 * x3,
-            m ** 3 * y0 + 3 * m * m * t * y1 + 3 * m * t * t * y2 + t ** 3 * y3)
+def uri(name):
+    return "data:image/webp;base64," + base64.b64encode((ART / f"{name}.webp").read_bytes()).decode()
 
 
-def seg_len(seg):
-    q = [bez(seg, k / 24) for k in range(25)]
-    return sum(math.dist(q[k], q[k + 1]) for k in range(24))
+def at_times(attr, pairs):
+    """An animation of the whole loop from (time, value) pairs."""
+    return (f'<animate attributeName="{attr}" values="{";".join(str(v) for _, v in pairs)}" keyTimes="{";".join(f"{t:.4f}" for t, _ in pairs)}" '
+            f'dur="{LOOP:.1f}s" begin="{BEGIN:.2f}s" repeatCount="indefinite"/>')
 
 
-def path_d(segs, dx=0, dy=0, move=True):
-    out = f"M{segs[0][0][0] - dx:.1f} {segs[0][0][1] - dy:.1f}" if move else ""
-    for _, c1, c2, p in segs:
-        out += f"C{c1[0] - dx:.1f} {c1[1] - dy:.1f} {c2[0] - dx:.1f} {c2[1] - dy:.1f} {p[0] - dx:.1f} {p[1] - dy:.1f}"
-    return out
-
-
-segs = smooth(pts)
-curve = path_d(segs)
-length = sum(seg_len(g) for g in segs)
+FLAME = ("M0 0C-7 -1 -9 -8 -7 -15C-5 -22 0 -26 1 -36C6 -28 9 -21 8 -13C8 -6 6 -1 0 0Z", "M0 0C-7 -1 -9 -7 -8 -14C-7 -20 -5 -25 -5 -33C2 -27 7 -20 7 -13C8 -6 6 -1 0 0Z", "M0 0C-6 -1 -8 -8 -6 -14C-3 -20 3 -25 6 -32C8 -25 10 -19 8 -12C8 -6 6 -1 0 0Z")
+CORE = ("M0 -2C-4 -3 -4 -8 -3 -11C-2 -15 0 -17 1 -21C4 -16 5 -12 4 -8C4 -5 3 -3 0 -2Z", "M0 -2C-4 -3 -5 -7 -4 -10C-3 -14 -2 -16 -2 -19C2 -16 4 -12 4 -8C4 -5 3 -3 0 -2Z", "M0 -2C-3 -3 -4 -7 -3 -10C-1 -14 1 -16 3 -19C5 -15 5 -11 4 -8C4 -5 3 -3 0 -2Z")
+flicker = lambda shapes, dur: f'<animate attributeName="d" values="{";".join(shapes[k] for k in (0, 1, 0, 2, 0))}" dur="{dur}s" repeatCount="indefinite"/>'
+defs = '<radialGradient id="glow"><stop offset="0" stop-color="#ffc04a" stop-opacity=".5"/><stop offset=".45" stop-color="#ffb52e" stop-opacity=".16"/><stop offset="1" stop-color="#ffb52e" stop-opacity="0"/></radialGradient>'
 for k in range(4):
-    gy = top_y + k * (bot_y - top_y) / 3
-    parts.append(f'<line x1="{PAD}" x2="{W - PAD}" y1="{gy:.1f}" y2="{gy:.1f}" stroke="#ffffff" stroke-opacity=".06"/>')
-parts.append(f'<path d="{curve}L{W - PAD} {bot_y}L{PAD} {bot_y}Z" fill="url(#area)">'
-             f'<animate attributeName="opacity" values="0;0;1" keyTimes="0;.6;1" dur="3.2s" fill="freeze"/></path>')
-parts.append(f'<path d="{curve}" fill="none" stroke="url(#ln)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" '
-             f'stroke-dasharray="{length:.0f} {length:.0f}"><animate attributeName="stroke-dashoffset" values="{length:.0f};{length:.0f};0" '
-             f'keyTimes="0;.55;1" dur="3.6s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1"/></path>')
+    defs += f'<image id="c{k}" href="{uri(f"candle{k + 1}")}" width="{CW}" height="{CH}"/>'
+defs += f'<image id="stub" href="{uri("stump")}" width="{STUMP[0]}" height="{STUMP[1]}"/><clipPath id="floor"><rect width="{W}" height="{FLOOR}"/></clipPath>'
+for k, dur in enumerate((.9, 1.1, 1.3)):
+    defs += (f'<g id="f{k}"><path d="{FLAME[0]}" fill="#ff9d2e" stroke="{INK}" stroke-width="3" stroke-linejoin="round">{flicker(FLAME, dur)}</path>'
+             f'<path d="{CORE[0]}" fill="#fff3b8">{flicker(CORE, dur)}</path></g>')
 
-# a penguin waits on the language bar, hops down onto the first downhill of the chart and skates to the end
-land = next((i for i in range(len(pts) - 1) if pts[i + 1][1] > pts[i][1] + 4), 0)
-lx0, ly0 = pts[land]
-hx, hy = max(PAD + 150, lx0 + 40), by          # standing spot on top of the bar, clear of the heading
-ride = segs[land:]
-ride_len = sum(seg_len(g) for g in ride)
-skate_dur = max(3.0, ride_len / 170)
-PENGUIN = (
-    '<g transform="translate(0 -1.5)"><g><animateTransform attributeName="transform" type="rotate" values="-5 0 0;5 0 0;-5 0 0" '
-    'dur=".7s" repeatCount="indefinite"/>'
-    '<line x1="-8" y1="0" x2="10" y2="0" stroke="#c9d1d9" stroke-width="1.6" stroke-linecap="round"/>'
-    '<ellipse cx="-2" cy="-1.6" rx="3.6" ry="1.6" fill="#ffb347"/><ellipse cx="4" cy="-1.6" rx="3.6" ry="1.6" fill="#ffb347"/>'
-    '<ellipse cx="0" cy="-14" rx="9.5" ry="13" fill="#1c2540" stroke="#4cc9f0" stroke-width="1.4"/>'
-    '<ellipse cx="3" cy="-11.5" rx="5.6" ry="9" fill="#eef4ff"/>'
-    '<ellipse cx="-3.5" cy="-12" rx="2.8" ry="7" fill="#121a2e" transform="rotate(18 -3.5 -12)"/>'
-    '<circle cx="4.2" cy="-21" r="2.1" fill="#fff"/><circle cx="4.9" cy="-21" r="1.1" fill="#0b0f19"/>'
-    '<polygon points="8.4,-19.6 14.5,-18 8.4,-16.2" fill="#ffb347"/>'
-    '<path d="M-8.6 -16.5Q0 -13.4 8.8 -16.5L8.6 -13.6Q0 -10.6 -8.4 -13.6Z" fill="#ff3cac"/>'
-    '<polygon points="-7.5,-15.6 -17,-13.5 -15.5,-10.5 -7.5,-13" fill="#ff3cac">'
-    '<animateTransform attributeName="transform" type="rotate" values="0 -7.5 -14;-14 -7.5 -14;0 -7.5 -14" dur=".35s" repeatCount="indefinite"/></polygon>'
-    '</g></g>')
-first = 4.2
-parts.append(
-    f'<g transform="translate({hx:.1f} {hy:.1f})"><g>'
-    f'<animateMotion id="hop" begin="{first}s;skate.end+2s" dur=".85s" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .9 .6" '
-    f'path="M0 0Q{(lx0 - hx) * .5:.1f} -60 {lx0 - hx:.1f} {ly0 - hy:.1f}"/>'
-    f'<animateMotion id="skate" begin="hop.end" dur="{skate_dur:.2f}s" rotate="auto" calcMode="spline" keyTimes="0;1" keySplines=".5 0 .7 1" '
-    f'path="{path_d(ride, hx, hy)}"/>'
-    f'<animate attributeName="opacity" values="1;1;0" keyTimes="0;.92;1" begin="skate.begin" dur="{skate_dur:.2f}s"/>'
-    f'<animate attributeName="opacity" values="0;1" begin="skate.end" dur=".6s"/>'
-    f'<g transform="scale(-1 1)"><animateTransform attributeName="transform" type="scale" values="1 1" begin="skate.begin" dur="{skate_dur:.2f}s"/>'
-    f'{PENGUIN}</g></g></g>')
-peak = max(range(len(days)), key=lambda i: days[i]["contributionCount"]) if days else 0
+# a ledge of rock like the mountain of Sisyphus
+edge = [(PAD - 34, FLOOR + 3), (PAD + 250, FLOOR - 1), (PAD + 560, FLOOR + 2), (PAD + 850, FLOOR - 1), (W - PAD + 34, FLOOR + 2)]
+low = [(W - PAD - 10, FLOOR + 20), (W - PAD - 120, FLOOR + 26), (900, FLOOR + 40), (790, FLOOR + 24), (640, FLOOR + 36), (520, FLOOR + 25), (380, FLOOR + 42), (250, FLOOR + 24), (130, FLOOR + 31)]
+pts = lambda p: " ".join(f"{x:.0f},{y:.0f}" for x, y in p)
+ledge = (f'<polygon points="{pts(edge + low)}" fill="#2a2250" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>'
+         + "".join(f'<polygon points="{pts(p)}" fill="{c}"/>' for p, c in (
+             ([(300, FLOOR + 4), (470, FLOOR + 4), (380, FLOOR + 38)], "#43307f"), ([(820, FLOOR + 4), (960, FLOOR + 4), (900, FLOOR + 36)], "#43307f"), ([(560, FLOOR + 4), (650, FLOOR + 4), (640, FLOOR + 32)], "#352a66"),
+             ([(470, FLOOR + 4), (520, FLOOR + 22), (428, FLOOR + 27)], "#7b3ff2"), ([(1010, FLOOR + 4), (1080, FLOOR + 4), (1026, FLOOR + 22)], "#e84fc0"), ([(180, FLOOR + 4), (236, FLOOR + 4), (200, FLOOR + 24)], "#1f8f96")))
+         + f'<polyline points="{pts(edge)}" fill="none" stroke="#2fd9cf" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>')
+
+candles = flames = ""
+for i, d in enumerate(days):
+    n, cx = d["contributionCount"], PAD + (i + .5) * step
+    if not n:
+        candles += f'<use href="#stub" x="{cx - STUMP[0] / 2:.1f}" y="{FLOOR - STUMP[1] + 3:.1f}"/>'
+        continue
+    h = 46 + (TALL - 46) * (n / top) ** .75
+    k = (i * 7 + n) % 4
+    candles += f'<use href="#c{k}" x="{cx - CW / 2:.1f}" y="{FLOOR - h:.1f}"/>'
+    # his lantern hangs well in front of him
+    lit = min(max((cx - PAD + 6) / (W - 2 * PAD + 60) * GO, .004), OUT_AT - .02)
+    gone = OUT_AT + .3 * (1 - OUT_AT) * i / len(days)
+    wick = cx
+    on = [(0, 0), (lit, 0), (lit + .004, 1), (gone, 1), (gone + .003, 0), (1, 0)]
+    flames += (f'<g transform="translate({wick:.1f} {FLOOR - h + 5:.1f})"><g>{at_times("opacity", on)}<circle cy="-14" r="44" fill="url(#glow)"/><use href="#f{i % 3}"/></g>'
+               f'<path d="M0 -4C-7 -14 7 -20 0 -32C-5 -40 3 -46 1 -54" fill="none" stroke="#8a7bb0" stroke-width="3.5" stroke-linecap="round" opacity="0">'
+               f'{at_times("opacity", [(0, 0), (gone, 0), (gone + .006, .8), (min(gone + .045, .999), 0), (1, 0)])}</path></g>')
+body.append(f'{ledge}<g clip-path="url(#floor)">{candles}</g>{flames}'
+            f'<g transform="translate({PAD - 116} {FLOOR - 126})"><g><animateTransform attributeName="transform" type="translate" values="0 0;{W - 2 * PAD + 60} 0;{W - 2 * PAD + 60} 0" keyTimes="0;{GO:.4f};1" dur="{LOOP:.1f}s" begin="{BEGIN:.2f}s" repeatCount="indefinite"/>'
+            f'{at_times("opacity", [(0, 0), (.02, 1), (GO - .02, 1), (GO, 0), (1, 0)])}<g transform="scale({SIZE})">{walker}</g></g></g>')
 if days:
-    px, py = pts[peak]
-    parts.append(f'<g>{enter(3.4, 0, 0, .4)}<circle cx="{px:.1f}" cy="{py:.1f}" r="6" fill="#0e121b" stroke="#3cf0c5" stroke-width="3"/>'
-                 f'<text x="{min(max(px, PAD + 60), W - PAD - 60):.1f}" y="{py - 16:.1f}" text-anchor="middle" class="leg">'
-                 f'{days[peak]["contributionCount"]} on {dt.date.fromisoformat(days[peak]["date"]).strftime("%b %d")}</text></g>')
+    peak = max(days, key=lambda d: d["contributionCount"])
+    day = dt.date.fromisoformat(peak["date"])
+    body.append(f'<text x="{PAD}" y="{H - 12}" class="s" font-size="24">The last 30 days, a candle for each. The tallest is {day:%B} {day.day}, with {peak["contributionCount"]} contributions.</text>')
 
-svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">
-<defs><style>{FONTS}
-.num{{font:40px JB8,monospace}}.lab{{font:15px MS4,Segoe UI,sans-serif;fill:#8b949e}}
-.head{{font:17px JB5,monospace;fill:#c9d1d9}}.leg{{font:15px JB5,monospace;fill:#c9d1d9}}</style>
-<linearGradient id="bd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{W}" y2="0" spreadMethod="reflect">{AUR}
-<animateTransform attributeName="gradientTransform" type="translate" values="0 0;{W * 2} 0" dur="7s" repeatCount="indefinite"/></linearGradient>
-<linearGradient id="ln" x1="0" x2="1">{AUR}</linearGradient>
-<linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b04cff" stop-opacity=".35"/><stop offset="1" stop-color="#b04cff" stop-opacity="0"/></linearGradient>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e121b"/><stop offset="1" stop-color="#140f24"/></linearGradient></defs>
-<rect width="{W}" height="{H}" rx="22" fill="url(#bg)"/>
-{"".join(parts)}
-<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="21" fill="none" stroke="url(#bd)" stroke-width="2" opacity=".85"/>
-</svg>'''
-Path(OUT).write_text(svg, encoding="utf-8")
+write(OUT, page(W, H, "GitHub totals, languages and the last 30 days", "".join(body), defs=defs),
+      # standing still, the traveller is all in the picture
+      (f'<g transform="translate({PAD - 116} {FLOOR - 126})">', f'<g transform="translate({PAD - 40} {FLOOR - 126})">'),
+      # a flame on white is seen by a deeper colour round it
+      on_white=[('stop-color="#ffc04a" stop-opacity=".5"', 'stop-color="#ff9a1f" stop-opacity=".72"'), ('stop-color="#ffb52e" stop-opacity=".16"', 'stop-color="#ffa52e" stop-opacity=".3"')])
 print(f"stars={stars} commits={commits} prs={prs} issues={issues} langs={len(langs)} days={len(days)}")
