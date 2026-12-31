@@ -4,10 +4,11 @@ The water is a crowd of rivulets on a rough wall. A heavy one runs fast and a li
 wall holds it until enough has gathered behind it, then breaks loose; it bends with the wall, loses water to its trail,
 runs faster where it is wet already, and grows when it runs into another. What is left between them closes slowly.
 
-../scripts/water/<image>.webp is the piece of the page under one image: red and green are the moments the first and the
-second water get there (between the times in water.json), blue is the relief of the streams. <image>-light.webp is what
-does not change with time and would be dear to work out in the browser: how the surface leans, across in red and down
-in green, and in blue the light that it throws back.
+Everything that does not change with time is drawn here, so that the browser has little left to do. In ../scripts/water,
+for the piece of the page under one image and the first and the second water (1, 2):
+  <image>-1.webp        when the water gets there (red, between the times in water.json) and how much of it stays (blue)
+  <image>-1-dark.webp   the water itself with its light and shade, for a dark page; -light for a white one
+  <image>-lean.webp     how the surface leans, across in red and down in green: that bends what is seen through it
 Usage: python water.py      after layout.mjs, and before every other script
 """
 import json
@@ -137,6 +138,31 @@ def shine(deep):
     return np.clip(.5 + gx * .42, 0, 1), np.clip(.5 + gy * .42, 0, 1), np.clip((light - flat * 1.25) * 1.7, 0, 1)
 
 
+GLASS = np.array([[int(c[k:k + 2], 16) / 255 for k in (0, 2, 4)] for c in ("2fd9cf", "3b6df0", "8a3fe0", "e03fb4", "ffb52e", "ffd76a", "2fd9cf")])
+
+
+def skin(h, light, across, second, white):
+    """The water as a picture with alpha. h: how deep, light: what it throws back, across: 0..1 over the page."""
+    h = nd.gaussian_filter(h, .8)
+    gy, gx = np.gradient(h * 9 / CELL)
+    lit = .7071 * (.4056 * gx + .579 * gy + .7071) / np.sqrt(gx ** 2 + gy ** 2 + 1)
+    if second:
+        body, much = np.dstack([np.interp(across, np.linspace(0, 1, 7), GLASS[:, c]) for c in range(3)]), .62
+    else:
+        body, much = np.array((.5, .76, .92) if white else (.72, .84, .93)), .5 if white else .2
+    shadow = nd.shift(h, (1.5, .75), order=1)
+    layers = [((.12, .3, .5) if white else (.03, .02, .08), shadow * (.26 if white else .55)), (body, h * much),
+              ((.06, .26, .5) if white else (.04, .03, .12), np.clip(.62 - 1.3 * lit if white else .7 - 1.5 * lit, 0, 1) * h), ((1, 1, 1), light)]
+    rgb, alpha = np.zeros((*h.shape, 3)), np.zeros(h.shape)
+    for colour, a in layers:
+        rgb, alpha = np.asarray(colour) * a[..., None] + rgb * (1 - a[..., None]), a + alpha * (1 - a)
+    return np.dstack([rgb / np.maximum(alpha, 1e-3)[..., None], alpha])
+
+
+def picture(a, path, **how):
+    Image.fromarray((np.clip(a, 0, 1) * 255).round().astype("uint8")).save(path, method=6, **how)
+
+
 def main():
     high = max(y + w * 1.02 for _, y, w in PAGE.values()) + 40
     from concurrent.futures import ProcessPoolExecutor
@@ -144,6 +170,8 @@ def main():
         (one, deep), (two, deep2) = pool.map(run, (4, 19), (high, high))
     out = HERE / "water"
     out.mkdir(exist_ok=True)
+    for old in out.glob("*.webp"):
+        old.unlink()
     both = np.maximum(deep, deep2 * .6)
     leans = shine(both)
     info, rng = {}, np.random.default_rng(1)
@@ -165,10 +193,15 @@ def main():
         fade = soft(py, 34) * soft(ih - py, 34) * (1 if left else soft(px, 60)) * (1 if right else soft(iw - px, 60))
         cut[2] = (.12 + .88 * cut[2]) * fade
         spans = [(float(c.min()) - .05, float(c.max()) + .05) for c in cut[:2]]
-        rgb = [(c - a) / (b - a) for c, (a, b) in zip(cut, spans)] + [cut[2]]
-        Image.fromarray((np.dstack(rgb) * 255 + np.dstack([rng.uniform(-.5, .5, cut[0].shape), rng.uniform(-.5, .5, cut[0].shape), np.zeros(cut[0].shape)])).round().clip(0, 255).astype("uint8")).save(out / f"{name}.webp", lossless=True, method=6)
-        side[2] = side[2] * fade
-        Image.fromarray((np.dstack(side) * 255).round().astype("uint8")).save(out / f"{name}-light.webp", quality=80, method=6)
+        across = (at[1] + .5) * CELL / WIDE
+        for n, (c, (a, b)) in enumerate(zip(cut, spans), 1):
+            when = (c - a) / (b - a) + rng.uniform(-.5, .5, c.shape) / 255
+            # how much stays need not be exact, and few steps of it pack far better
+            picture(np.dstack([when, when * 0, np.round(cut[2] * 24) / 24]), out / f"{name}-{n}.webp", lossless=True)
+            for page in ("dark", "light"):
+                picture(skin(cut[2], side[2] * fade, across, n == 2, page == "light"), out / f"{name}-{n}-{page}.webp", quality=60, alpha_quality=55)
+        lean = [.5 + (v - .5) * fade for v in side[:2]]
+        picture(np.dstack([*lean, lean[0] * 0]), out / f"{name}-lean.webp", quality=80)
         info[name] = [round(v, 3) for s in spans for v in s]
     (out / "water.json").write_text("{\n" + ",\n".join(f'  "{k}": {json.dumps(v)}' for k, v in info.items()) + "\n}\n")
     print("the first water needs", round(float(one.max()), 1), "s, the second", round(float(two.max()), 1), "s;", sum(p.stat().st_size for p in out.glob("*.webp")) // 1024, "KB")
